@@ -29,7 +29,7 @@ def clean_and_preprocess_data(file_path, target_column):
         print("[INFO] Tidak ada data duplikat.")
         
     # 3. Menangani Missing Values (Imputasi dengan Median untuk numerik, Modus untuk kategorikal)
-    numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+    numeric_cols = df.select_dtypes(include='number').columns.tolist()
     if target_column in numeric_cols:
         numeric_cols.remove(target_column)
 
@@ -40,7 +40,7 @@ def clean_and_preprocess_data(file_path, target_column):
             df[col] = df[col].fillna(median_val)
             print(f"[INFO] Kolom '{col}': {missing} missing values diisi dengan median ({median_val}).")
 
-    categorical_cols = df.select_dtypes(include=['object']).columns.tolist()
+    categorical_cols = df.select_dtypes(include='object').columns.tolist()
     for col in categorical_cols:
         missing = df[col].isnull().sum()
         if missing > 0:
@@ -49,13 +49,13 @@ def clean_and_preprocess_data(file_path, target_column):
             print(f"[INFO] Kolom '{col}': {missing} missing values diisi dengan modus ('{mode_val}').")
             
     # 4. Encoding Data Kategorikal (Label Encoding untuk fitur teks/objek)
-    categorical_cols = df.select_dtypes(include=['object']).columns.tolist()
+    categorical_cols = df.select_dtypes(include='object').columns.tolist()
     if len(categorical_cols) > 0:
         print(f"[INFO] Mengubah kolom kategorikal: {categorical_cols}")
         le = LabelEncoder()
         for col in categorical_cols:
             if col != target_column:
-                df[col] = le.fit_transform(df[col].astype(str))
+                df[col] = le.fit_transform(df[col].astype(str))  # type: ignore
 
     # 5. Memisahkan Fitur (X) dan Target (y)
     if target_column not in df.columns:
